@@ -4,6 +4,10 @@ import { BellIcon, ChevronDownIcon } from "@/app/icons/Icons";
 import Breadcrumb from "@/app/notifications/components/BreadCrumb";
 import NotificationPanel from "@/app/notifications/components/NotificationPanel";
 import type { BreadcrumbItem } from "@/app/notifications/types/breadcrumb";
+import type {
+  NotificationFilter,
+  NotificationType,
+} from "@/app/notifications/types/notification";
 import type { UseNotificationsReturn } from "@/app/notifications/lib/useNotifications";
 
 type NavbarProps = Pick<
@@ -15,8 +19,6 @@ type NavbarProps = Pick<
   | "reminderCount"
   | "unreadCount"
   | "markRead"
-  | "changeTab"
-  | "changeFilter"
 >;
 
 export default function Navbar({
@@ -27,10 +29,11 @@ export default function Navbar({
   reminderCount,
   unreadCount,
   markRead,
-  changeTab,
-  changeFilter,
 }: NavbarProps) {
   const [bellOpen, setBellOpen] = useState(false);
+  // Tab & filter popover = state LOKAL (tidak memengaruhi halaman).
+  const [popTab, setPopTab] = useState<NotificationType>(activeTab);
+  const [popFilter, setPopFilter] = useState<NotificationFilter>(activeFilter);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const breadcrumbItems: BreadcrumbItem[] = [
@@ -73,7 +76,7 @@ export default function Navbar({
 
             {bellOpen && (
               <div
-                className="absolute right-0 top-full z-50 mt-2 w-[480px] overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xl shadow-gray-200/80"
+                className="fixed left-1/2 top-[72px] z-50 mt-2 w-[calc(100%-32px)] max-w-[480px] -translate-x-1/2 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xl shadow-gray-200/80 sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[480px] sm:max-w-none sm:translate-x-0"
                 onMouseEnter={openBell}
                 onMouseLeave={scheduleCloseBell}
               >
@@ -82,13 +85,13 @@ export default function Navbar({
                 </div>
                 <NotificationPanel
                   items={items}
-                  activeTab={activeTab}
-                  activeFilter={activeFilter}
+                  activeTab={popTab}
+                  activeFilter={popFilter}
                   updateCount={updateCount}
                   reminderCount={reminderCount}
                   onRead={markRead}
-                  onTabChange={changeTab}
-                  onFilterChange={changeFilter}
+                  onTabChange={setPopTab}
+                  onFilterChange={setPopFilter}
                   compact
                   collapsedLimit={2}
                 />

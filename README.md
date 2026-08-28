@@ -1,36 +1,66 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Pintro Home Test — Aplikasi Notifikasi (Next.js)
 
-## Getting Started
+Implementasi poin 1 Take Home Test: slicing halaman list notification + popover notification dengan Next.js dan Tailwind CSS.
 
-First, run the development server:
+## Tech Stack
+
+- Next.js 16 (App Router)
+- TypeScript
+- Tailwind CSS v4
+- React 19
+
+## Testing
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka http://localhost:3000 — halaman akan otomatis redirect ke `/notifications`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Build Produksi
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm start
+```
 
-## Learn More
+## Struktur
 
-To learn more about Next.js, take a look at the following resources:
+```
+app/
+  page.tsx                     # redirect ke /notifications
+  globals.css                  # konfigurasi Tailwind + font
+  icons/Icons.tsx              # kumpulan ikon SVG
+  notifications/
+    page.tsx                   # server component (entry)
+    types/notification.ts      # tipe data notification
+    data/notifications.ts      # data mock
+    lib/
+      notification-utils.ts    # util format tanggal, filter, grouping
+      useNotifications.ts      # hook state tunggal (data bersama)
+    components/
+      NotificationsClient.tsx  # wrapper client: # state bersama halaman & navbar
+      NotificationsView.tsx    # halaman utama
+      NotificationPanel.tsx    # panel reusable (halaman & popover)
+      NotificationList.tsx     # list notifikasi, dikelompokkan per section
+      NotificationItem.tsx     # item notifikasi
+      Tabs.tsx                 # tab Reminder / Update
+      ButtonFilter.tsx         # chip filter
+      Navbar.tsx               # breadcrumb, bell, akun
+      BreadCrumb.tsx           # breadcrumb reusable
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Fitur
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Navbar** — breadcrumb `Pages / Notifications`, tombol bell dengan badge jumlah unread, info akun.
+- **Halaman list notification** — judul, tab Reminder/Update (dengan badge unread), chip filter Follow Up / Withdrawal / Document IN, list dikelompokkan ke section *Follow Up Today* dan *Needs to be followed up soon*.
+- **Popover notification** — muncul saat hover pada bell, konten sama dengan halaman (compact), dibatasi tinggi dengan scroll, tombol **See more** untuk menampilkan semua item, dan overlay blur di belakang.
+- **Interaksi** — klik item menandai sudah dibaca (badge & total unread ikut berubah); ganti tab/filter di popover tidak memengaruhi tab halaman, tapi data (status dibaca) tetap sinkron.
+- **Tanggal dinamis** — label *Follow Up on* dihitung dari field tanggal (`Date`) setiap item, bukan teks hardcode. Grouping *Today* / *soon* juga dihitung dari tanggal.
+- **Semua data lewat props** — komponen tidak menyimpan data statis; data di-pass dari parent agar reusable.
 
-## Deploy on Vercel
+## Catatan
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Slicing mengikuti mockup pada dokumen soal.
+- Data masih mock di file `data/notifications.ts` dan dapat diganti dengan data dari API tanpa mengubah komponen.
