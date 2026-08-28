@@ -1,48 +1,119 @@
-import Link from "next/link";
+import { useRef, useState } from "react";
 
 import { BellIcon, ChevronDownIcon } from "@/app/icons/Icons";
 import Breadcrumb from "@/app/notifications/components/BreadCrumb";
+import NotificationPanel from "@/app/notifications/components/NotificationPanel";
 import type { BreadcrumbItem } from "@/app/notifications/types/breadcrumb";
+import type { UseNotificationsReturn } from "@/app/notifications/lib/useNotifications";
 
-const unreadCount = 3;
+type NavbarProps = Pick<
+  UseNotificationsReturn,
+  | "items"
+  | "activeTab"
+  | "activeFilter"
+  | "updateCount"
+  | "reminderCount"
+  | "unreadCount"
+  | "markRead"
+  | "changeTab"
+  | "changeFilter"
+>;
 
-export default function Navbar() {
+export default function Navbar({
+  items,
+  activeTab,
+  activeFilter,
+  updateCount,
+  reminderCount,
+  unreadCount,
+  markRead,
+  changeTab,
+  changeFilter,
+}: NavbarProps) {
+  const [bellOpen, setBellOpen] = useState(false);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   const breadcrumbItems: BreadcrumbItem[] = [
     { label: "Pages", href: "/" },
     { label: "Notifications" },
   ];
 
-  return (
-    <header className="flex items-center justify-between">
-      <Breadcrumb items={breadcrumbItems} />
+  const openBell = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    setBellOpen(true);
+  };
 
-      <div className="flex items-center gap-6">
-        {/* Bell notification */}
-        <div className="relative">
+  const scheduleCloseBell = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setBellOpen(false), 220);
+  };
+
+  return (
+    <>
+      <header className="flex items-center justify-between">
+        <Breadcrumb items={breadcrumbItems} />
+
+        <div className="flex items-center gap-6">
+          {/* Bell notification */}
+          <div
+            className="relative z-50"
+            onMouseEnter={openBell}
+            onMouseLeave={scheduleCloseBell}
+          >
+            <button
+              type="button"
+              aria-label={`Notifications, ${unreadCount} unread`}
+              className="group relative flex h-9 w-9 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-gray-100 hover:text-zinc-700"
+            >
+              <BellIcon className="h-5 w-5 cursor-pointer transition-transform duration-200 group-hover:scale-110" />
+              <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-semibold text-white">
+                {unreadCount}
+              </span>
+            </button>
+
+            {bellOpen && (
+              <div
+                className="absolute right-0 top-full z-50 mt-2 w-[480px] overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xl shadow-gray-200/80"
+                onMouseEnter={openBell}
+                onMouseLeave={scheduleCloseBell}
+              >
+                <div className="border-b border-gray-100 px-4 py-3 text-center">
+                  <p className="text-sm font-semibold text-zinc-900">Notifications</p>
+                </div>
+                <NotificationPanel
+                  items={items}
+                  activeTab={activeTab}
+                  activeFilter={activeFilter}
+                  updateCount={updateCount}
+                  reminderCount={reminderCount}
+                  onRead={markRead}
+                  onTabChange={changeTab}
+                  onFilterChange={changeFilter}
+                  compact
+                  collapsedLimit={2}
+                />
+              </div>
+            )}
+          </div>
+
+          {/* Account */}
           <button
             type="button"
-            aria-label={`Notifications, ${unreadCount} unread`}
-            className="group relative flex h-9 w-9 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-gray-100 hover:text-zinc-700"
-          >
-            <BellIcon className="h-5 w-5 cursor-pointer transition-transform duration-200 group-hover:scale-110" />
-            <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-semibold text-white">
-              {unreadCount}
-            </span>
-          </button>
-        </div>
-
-        {/* Account */}
-        <button
-            type="button"
             className="flex cursor-pointer items-center gap-2.5 rounded-full p-1.5 text-sm font-medium text-zinc-800 transition-colors hover:bg-gray-300"
-        >
+          >
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-sky-800 text-xs font-semibold text-white">
               R
             </span>
-          <span className="hidden text-sm font-medium text-zinc-800 sm:block">Ramsey</span>
-          <ChevronDownIcon className="hidden h-4 w-4 text-zinc-400 sm:block" />
-        </button>
-      </div>
-    </header>
+            <span className="hidden text-sm font-medium text-zinc-800 sm:block">Ramsey</span>
+            <ChevronDownIcon className="hidden h-4 w-4 text-zinc-400 sm:block" />
+          </button>
+        </div>
+      </header>
+
+      {/* Blur overlay saat popover terbuka */}
+      {bellOpen && (
+        <div className="fixed inset-0 z-40 bg-gray-900/40 backdrop-blur-sm" />
+      )}
+    </>
   );
 }

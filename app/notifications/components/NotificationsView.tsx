@@ -1,20 +1,46 @@
-import NotificationList from "@/app/notifications/components/NotificationList";
-import {ButtonFilter} from "@/app/notifications/components/ButtonFilter";
-import Tabs from "@/app/notifications/components/Tabs";
+"use client";
 
+import NotificationPanel from "@/app/notifications/components/NotificationPanel";
+import type { UseNotificationsReturn } from "@/app/notifications/lib/useNotifications";
 
-export default function NotificationsView() {
-    return (
-        <div className="flex flex-col gap-4">
-            <h1 className="text-3xl font-bold">Notifications</h1>
+type NotificationsViewProps = Pick<
+  UseNotificationsReturn,
+  | "items"
+  | "activeTab"
+  | "activeFilter"
+  | "updateCount"
+  | "reminderCount"
+  | "markRead"
+  | "changeTab"
+  | "changeFilter"
+>;
 
-            <div className="bg-white rounded-lg flex flex-col gap-4 pb-4">
-                <Tabs/>
-                <div className="px-4">
-                    <ButtonFilter/>
-                </div>
-                <NotificationList/>
-            </div>
-        </div>
-    );
+export default function NotificationsView({
+  items,
+  activeTab,
+  activeFilter,
+  updateCount,
+  reminderCount,
+  markRead,
+  changeTab,
+  changeFilter,
+}: NotificationsViewProps) {
+  return (
+    <div className="flex flex-col gap-4">
+      <h1 className="text-3xl font-bold">Notifications</h1>
+
+      <div className="bg-white rounded-lg flex flex-col gap-4 pb-4">
+        <NotificationPanel
+          items={items}
+          activeTab={activeTab}
+          activeFilter={activeFilter}
+          updateCount={updateCount}
+          reminderCount={reminderCount}
+          onRead={markRead}
+          onTabChange={changeTab}
+          onFilterChange={changeFilter}
+        />
+      </div>
+    </div>
+  );
 }
